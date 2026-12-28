@@ -1,6 +1,6 @@
 [README_react.md](https://github.com/user-attachments/files/36911472/README_react.md)
 <p align="center">
-  <img src="assets/hero.png" alt="ReAct on HotpotQA" width="100%">
+  <img src="assets/hero_1.png" alt="ReAct on HotpotQA" width="100%">
 </p>
 
 <p align="center">
