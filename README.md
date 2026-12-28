@@ -1,40 +1,54 @@
-[README_react.md](https://github.com/user-attachments/files/36896672/README_react.md)
-# ReAct on HotpotQA 🔎
+[README_react.md](https://github.com/user-attachments/files/36911472/README_react.md)
+<p align="center">
+  <img src="assets/hero.png" alt="ReAct on HotpotQA" width="100%">
+</p>
 
-**Does a small language model reason better when it can search Wikipedia?**
-A small-scale reproduction of ReAct (Yao et al.) with Qwen2.5-7B on a free GPU, plus a look at why the agent fails.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Model-Qwen2.5--7B--Instruct-F0883E" alt="Model">
+  <img src="https://img.shields.io/badge/Paper-arXiv%3A2210.03629-B31B1B" alt="Paper">
+  <img src="https://img.shields.io/badge/License-MIT-blue" alt="License">
+</p>
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Model](https://img.shields.io/badge/Model-Qwen2.5--7B--Instruct-orange)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+> **Think. Search. Observe. Repeat.**
 
-## Description
+A small-scale reproduction of **ReAct** (Yao et al.) on HotpotQA with an open 7B model on a free GPU, plus an analysis of *why the agent fails*.
 
-Four methods are compared on the same 100 HotpotQA questions: **Standard** prompting, **Chain-of-Thought (CoT)**, **Act-only** and **ReAct**. The two agent methods can use a Wikipedia tool (`Search`, `Lookup`, `Finish`) for up to 7 steps.
+```
+question -> thought -> search -> observation -> ... -> answer
+```
 
-Absolute scores are lower than in the paper (a 7B model instead of PaLM-540B). The goal is to check the qualitative picture and to understand where the agent breaks.
+> [!NOTE]
+> Small-scale study: a 7B model, 100 questions, my own prompts and Wikipedia tool. Read [Limitations](#limitations) before comparing the numbers with the paper.
 
-## Table of Contents
+## At a glance
 
-1. [Key Findings](#key-findings)
-2. [Results](#results)
-3. [Why does ReAct fail?](#why-does-react-fail)
-4. [Installation](#installation)
-5. [Usage](#usage)
-6. [Project Structure](#project-structure)
-7. [Limitations](#limitations)
-8. [Reference](#reference)
-9. [Author](#author)
+| What | Details |
+|---|---|
+| Methods | Standard, Chain-of-Thought (CoT), Act-only, ReAct |
+| Data | 100 random HotpotQA validation questions (seed 42), question-only setting |
+| Model | `Qwen2.5-7B-Instruct`, 4-bit, greedy decoding, free Colab T4 |
+| Tool | Wikipedia (`Search`, `Lookup`, `Finish`), at most 7 steps |
+| Analysis | bootstrap intervals, paired differences, failure breakdown, failed-search split |
 
-## Key Findings
+## The four methods
 
-1. **No method is clearly best at n=100.** All six paired exact-match differences have 95% intervals that include zero.
+| Method | How it works | Exact match |
+|---|---|---|
+| Standard | Answers directly | 21.0% |
+| CoT | Thinks step by step, then answers (no tools) | 26.0% |
+| Act-only | Searches Wikipedia without writing its reasoning | 18.0% |
+| ReAct | Thinks and searches, step after step | 22.0% |
+
+## Key findings
+
+1. **No method is clearly best at n=100.** All six paired differences have 95% intervals that include zero.
 2. **31% of ReAct runs never gave an answer.** The model used all 7 steps without calling `Finish`.
-3. **ReAct depends on its searches working.** It reached 38% EM when no search failed and 14% when at least one did, while plain prompting changed much less on the same split.
+3. **ReAct depends on its searches working.** 38% EM when no search failed, 14% when at least one did. Plain prompting changed much less on the same split.
 
 ## Results
 
-| Method | Exact match (95% interval) | F1 | Paper EM (PaLM-540B) |
+| Method | EM (95% interval) | F1 | Paper EM (PaLM-540B) |
 |---|---|---|---|
 | Standard | 21.0 [13.0, 29.0] | 29.9 | 28.7 |
 | CoT | 26.0 [18.0, 35.0] | 35.1 | 29.4 |
@@ -43,7 +57,21 @@ Absolute scores are lower than in the paper (a 7B model instead of PaLM-540B). T
 
 ![Exact match by method](results/react_em_overview.png)
 
-The order of the extremes matches the paper (CoT highest, Act-only lowest), but the differences are within noise.
+The extremes are in the same order as the paper (CoT highest, Act-only lowest), but the differences are within noise.
+
+<details>
+<summary>Paired differences in EM (A minus B)</summary>
+
+| Comparison | Difference [95% interval] |
+|---|---|
+| ReAct - Act-only | +0.040 [-0.050, +0.130] |
+| ReAct - Standard | +0.010 [-0.080, +0.100] |
+| ReAct - CoT | -0.040 [-0.130, +0.050] |
+| CoT - Standard | +0.050 [-0.020, +0.120] |
+| CoT - Act-only | +0.080 [-0.020, +0.180] |
+| Standard - Act-only | +0.030 [-0.050, +0.120] |
+
+</details>
 
 ## Why does ReAct fail?
 
@@ -51,16 +79,25 @@ The order of the extremes matches the paper (CoT highest, Act-only lowest), but 
 
 | Questions | n | ReAct EM | CoT EM | Standard EM |
 |---|---|---|---|---|
-| ReAct had at least one failed search | 66 | 13.6% | 24.2% | 21.2% |
+| ReAct hit at least one failed search | 66 | 13.6% | 24.2% | 21.2% |
 | No failed search | 34 | 38.2% | 29.4% | 20.6% |
 
-- All 31 unfinished runs had at least one failed search (`Could not find`), and 10 of them repeated the same action.
-- Of the 47 runs that finished with a wrong answer, 12 were near misses (F1 of at least 0.5).
-- A "ReAct, then CoT if unfinished" fallback gave the same EM as CoT (26.0%).
+> [!IMPORTANT]
+> This is an exploratory association, not a proven cause. The groups are defined by ReAct's own run, and the analysis was chosen after seeing the data.
 
-This is an exploratory association, not a proven cause: the groups are defined by ReAct's own run, and the analysis was chosen after seeing the data.
+<details>
+<summary>Failure breakdown (78 wrong ReAct runs)</summary>
 
-## Installation
+| Group | Count | Details |
+|---|---|---|
+| Unfinished | 31 | all had a `Could not find` search; 10 repeated the same action; in 8 the gold answer appeared in an observation but the agent did not finish |
+| Finished but wrong | 47 | 12 near misses (F1 of at least 0.5); 24 where the gold answer never appeared in any observation |
+
+A "ReAct, then CoT if unfinished" fallback gave the same EM as CoT alone (26.0%).
+
+</details>
+
+## Quick start
 
 ```bash
 git clone https://github.com/smalikazainab/react-hotpotqa-reproduction.git
@@ -68,33 +105,28 @@ cd react-hotpotqa-reproduction
 pip install -r requirements.txt
 ```
 
-The experiment needs a GPU with about 8 GB of memory (a free Colab T4 works). The analysis runs on a CPU.
+| What you want | Command |
+|---|---|
+| Run all four methods (GPU, resumable) | `python src/run_experiment.py --n-questions 100 --seed 42 --out-dir results` |
+| Recompute every number and figure (CPU) | `python src/analyze.py --results-dir results --out-dir results` |
 
-## Usage
-
-```bash
-# 1. Run the four methods (resumable, saves every answer as it goes)
-python src/run_experiment.py --n-questions 100 --seed 42 --out-dir results
-
-# 2. Statistics, failure analysis and figures
-python src/analyze.py --results-dir results --out-dir results
-```
-
-## Project Structure
+## What's inside
 
 ```
-src/
-  run_experiment.py          runs the four methods
-  analyze.py                 statistics, failure analysis, figures
-results/
-  standard.jsonl             predictions
-  cot.jsonl
-  act.jsonl                  predictions + full agent trajectories
-  react.jsonl
-  analysis_summary.json      all numbers used in this README
-  react_em_overview.png
-  react_failed_search_split.png
-requirements.txt
+react-hotpotqa-reproduction/
+|-- src/
+|   |-- run_experiment.py        # runs the four methods
+|   |-- analyze.py               # statistics, failure analysis, figures
+|-- results/
+|   |-- standard.jsonl           # predictions
+|   |-- cot.jsonl
+|   |-- act.jsonl                # predictions + full agent trajectories
+|   |-- react.jsonl
+|   |-- analysis_summary.json    # every number used in this README
+|   |-- react_em_overview.png
+|   |-- react_failed_search_split.png
+|-- assets/hero.png
+|-- requirements.txt
 ```
 
 ## Limitations
@@ -103,7 +135,7 @@ requirements.txt
 - **Not a like-for-like replication.** Different model, my own prompts (3 to 4 examples instead of 6) and my own Wikipedia wrapper on the live Wikipedia.
 - **Prompt tuned on 3 evaluation questions.** The agent loop and prompt were adjusted after looking at 3 of the 100 questions.
 - **Exploratory analysis.** The failed-search analysis was not planned in advance.
-- **Scripts.** They consolidate the notebook cells that produced the results; `analyze.py` was re-run on the saved results, `run_experiment.py` was not re-run as a standalone script.
+- **Scripts.** They consolidate the notebook cells that produced the results. `analyze.py` was re-run on the saved results; `run_experiment.py` was not re-run as a standalone script.
 
 ## Reference
 
@@ -111,6 +143,4 @@ Yao et al., *ReAct: Synergizing Reasoning and Acting in Language Models*, ICLR 2
 
 ## Author
 
-[@smalikazainab](https://github.com/smalikazainab)
-
-Released under the MIT License.
+[@smalikazainab](https://github.com/smalikazainab) · Released under the MIT License.
