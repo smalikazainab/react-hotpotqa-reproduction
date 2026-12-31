@@ -1,0 +1,253 @@
+{
+  "n_questions": 100,
+  "overall": {
+    "standard": {
+      "em": 0.21,
+      "em_ci": [
+        0.13,
+        0.29
+      ],
+      "f1": 0.299
+    },
+    "cot": {
+      "em": 0.26,
+      "em_ci": [
+        0.18,
+        0.35
+      ],
+      "f1": 0.351
+    },
+    "act": {
+      "em": 0.18,
+      "em_ci": [
+        0.11,
+        0.26
+      ],
+      "f1": 0.277
+    },
+    "react": {
+      "em": 0.22,
+      "em_ci": [
+        0.14,
+        0.31
+      ],
+      "f1": 0.326
+    }
+  },
+  "paired_em_differences": {
+    "react-act": {
+      "diff": 0.04,
+      "ci": [
+        -0.05,
+        0.13
+      ],
+      "clear": false
+    },
+    "react-standard": {
+      "diff": 0.01,
+      "ci": [
+        -0.08,
+        0.1
+      ],
+      "clear": false
+    },
+    "react-cot": {
+      "diff": -0.04,
+      "ci": [
+        -0.13,
+        0.05
+      ],
+      "clear": false
+    },
+    "cot-standard": {
+      "diff": 0.05,
+      "ci": [
+        -0.02,
+        0.12
+      ],
+      "clear": false
+    },
+    "cot-act": {
+      "diff": 0.08,
+      "ci": [
+        -0.02,
+        0.18
+      ],
+      "clear": false
+    },
+    "standard-act": {
+      "diff": 0.03,
+      "ci": [
+        -0.05,
+        0.12
+      ],
+      "clear": false
+    }
+  },
+  "unfinished": {
+    "react": {
+      "finished": 69,
+      "unfinished": 31,
+      "em_when_finished": 0.319,
+      "mean_steps": 5.1
+    },
+    "act": {
+      "finished": 96,
+      "unfinished": 4,
+      "em_when_finished": 0.188,
+      "mean_steps": 3.22
+    },
+    "react_then_cot_fallback": {
+      "em": 0.26,
+      "f1": 0.417
+    }
+  },
+  "near_misses_em0_f1_ge_0.5": {
+    "standard": 9,
+    "cot": 11,
+    "act": 11,
+    "react": 12
+  },
+  "by_type": {
+    "bridge": {
+      "n": 86,
+      "standard": 0.15,
+      "cot": 0.17,
+      "act": 0.13,
+      "react": 0.17
+    },
+    "comparison": {
+      "n": 14,
+      "standard": 0.57,
+      "cot": 0.79,
+      "act": 0.5,
+      "react": 0.5
+    }
+  },
+  "react_failures": {
+    "total": 78,
+    "unfinished": {
+      "n": 31,
+      "gold_in_observation": 8,
+      "had_could_not_find": 31,
+      "repeated_action": 10,
+      "bridge": 30
+    },
+    "finished_but_wrong": {
+      "n": 47,
+      "near_miss": 12,
+      "yesno_wrong": 1,
+      "gold_in_observation": 22,
+      "gold_never_in_observation": 24,
+      "had_could_not_find": 26
+    }
+  },
+  "failed_search": {
+    "runs_with_failed_search": 66,
+    "correct_with": 9,
+    "runs_without": 34,
+    "correct_without": 13,
+    "fisher_p_post_hoc": 0.009551604528109426,
+    "by_used_suggestion": {
+      "false": {
+        "n": 40,
+        "correct": 5
+      },
+      "true": {
+        "n": 26,
+        "correct": 4
+      }
+    },
+    "by_outcome": {
+      "correct": {
+        "runs": 22,
+        "with_failed_search_pct": 40.9,
+        "mean_failed_searches": 0.73
+      },
+      "finished_wrong": {
+        "runs": 47,
+        "with_failed_search_pct": 55.3,
+        "mean_failed_searches": 1.04
+      },
+      "unfinished": {
+        "runs": 31,
+        "with_failed_search_pct": 100.0,
+        "mean_failed_searches": 4.81
+      }
+    }
+  },
+  "split_control": {
+    "standard": {
+      "failed_group": 0.212,
+      "other_group": 0.206,
+      "k_failed": 14,
+      "k_other": 7
+    },
+    "cot": {
+      "failed_group": 0.242,
+      "other_group": 0.294,
+      "k_failed": 16,
+      "k_other": 10
+    },
+    "act": {
+      "failed_group": 0.136,
+      "other_group": 0.265,
+      "k_failed": 9,
+      "k_other": 9
+    },
+    "react": {
+      "failed_group": 0.136,
+      "other_group": 0.382,
+      "k_failed": 9,
+      "k_other": 13
+    }
+  },
+  "interaction_bootstrap": {
+    "cot": {
+      "failed_group": [
+        -0.105,
+        [
+          -0.219,
+          0.0
+        ]
+      ],
+      "clean_group": [
+        0.088,
+        [
+          -0.061,
+          0.243
+        ]
+      ],
+      "difference": [
+        0.193,
+        [
+          0.008,
+          0.387
+        ]
+      ]
+    },
+    "standard": {
+      "failed_group": [
+        -0.075,
+        [
+          -0.19,
+          0.034
+        ]
+      ],
+      "clean_group": [
+        0.177,
+        [
+          0.059,
+          0.32
+        ]
+      ],
+      "difference": [
+        0.252,
+        [
+          0.086,
+          0.435
+        ]
+      ]
+    }
+  }
+}
